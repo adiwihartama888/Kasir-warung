@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#818cf8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kasir Warung</title>
+
+<style>
+:root{
+  --bg-main: linear-gradient(135deg,#dbeafe,#ede9fe);
+  --blue-soft:#bfdbfe;
+  --purple-soft:#ddd6fe;
+  --accent:#818cf8;
+  --text-dark:#1f2937;
+}
+
+body {
+  font-family: Arial;
+  margin:0;
+  background: var(--bg-main);
+  color: var(--text-dark);
+}
+
+.container {
+  display:flex;
+  height:100vh;
+  gap:10px;
+  padding:10px;
+}
+
+/* MENU */
+.menu {
+  flex:1;
+  padding:15px;
+  background: rgba(255,255,255,0.65);
+  border-radius:16px;
+  box-shadow:0 8px 20px rgba(0,0,0,0.08);
+}
+
+/* CART */
+.cart {
+  flex:1;
+  padding:15px;
+  background:#ffffff;
+  border-radius:16px;
+  box-shadow:0 8px 20px rgba(0,0,0,0.1);
+}
+
+/* BUTTON MENU */
+.menu button {
+  width:100%;
+  padding:14px;
+  margin-bottom:10px;
+  font-size:18px;
+  border:none;
+  border-radius:14px;
+  background: linear-gradient(135deg,var(--blue-soft),var(--purple-soft));
+  color:#1e293b;
+  cursor:pointer;
+  transition:all .2s ease;
+}
+
+.menu button:hover {
+  transform:scale(1.02);
+  box-shadow:0 6px 14px rgba(0,0,0,0.12);
+}
+
+/* GENERAL BUTTON */
+button {
+  border:none;
+  border-radius:12px;
+  background: var(--accent);
+  color:#fff;
+  padding:10px;
+  cursor:pointer;
+  transition:all .2s ease;
+}
+
+button:hover {
+  opacity:.9;
+}
+
+button[disabled] {
+  background:#c7d2fe;
+}
+
+/* INPUT */
+input {
+  border-radius:10px;
+  border:1px solid #c7d2fe;
+  padding:10px;
+  font-size:16px;
+}
+
+/* TOTAL */
+.total {
+  font-size:22px;
+  margin-top:10px;
+  font-weight:bold;
+}
+
+/* ADMIN PANEL */
+.admin {
+  background: rgba(221,214,254,0.6);
+  padding:12px;
+  border-radius:14px;
+  margin-top:12px;
+}
+
+/* CART ITEM */
+#cart button {
+  background:#fca5a5;
+  border-radius:8px;
+  padding:4px 8px;
+  margin-left:5px;
+}
+
+/* MODAL STRUK */
+#modalStruk {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+#modalStruk .box {
+  background: #fff;
+  width: 320px;
+  max-height: 90vh;
+  overflow: auto;
+  border-radius: 14px;
+  padding: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.3);
+}
+
+@media print {
+  body * {
+    display: none !important;
+  }
+
+  #struk, #struk * {
+    display: block !important;
+  }
+
+  #struk {
+    width: 58mm;
+    font-size: 12px;
+    margin: 0 auto;
+    page-break-after: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* ⬇️ INI KUNCI TERAKHIR */
+  #struk .no-print {
+    display: none !important;
+  }
+
+  #modalStruk {
+    display: block !important;
+    background: none !important;
+  }
+
+  #modalStruk .box {
+    box-shadow: none !important;
+  }
+}
+
+/* ===== LAYOUT BARU 3 KOLOM ===== */
+
+.layout{
+  display: grid;
+  grid-template-columns: 220px 1fr 300px;
+  gap: 12px;
+  height: 100vh;
+  padding: 10px;
+}
+
+/* KIRI - KATEGORI */
+.kategori{
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 12px;
+  box-shadow: 0 6px 16px rgba(0,0,0,.08);
+}
+
+.kategori h3{
+  margin-top: 0;
+}
+
+.kategori button{
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #818cf8;
+  color: #fff;
+  font-size: 16px;
+}
+
+/* TENGAH - MENU */
+.menu-area{
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 12px;
+  box-shadow: 0 6px 16px rgba(0,0,0,.08);
+  overflow-y: auto;
+}
+
+.menu-grid{
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px,1fr));
+  gap: 10px;
+}
+
+.menu-card{
+  background: #f8fafc;
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: .15s;
+}
+
+.menu-card:hover{
+  background: #e0e7ff;
+  transform: scale(1.03);
+}
+
+/* KANAN - KERANJANG */
+.cart-area{
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 12px;
+  box-shadow: 0 6px 16px rgba(0,0,0,.08);
+}
+
+.kategori button.active{
+  background:#22c55e;
+}
+
+#cart{
+  font-size:14px;
+}
+
+#cart button{
+  padding:4px 6px;
+  font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+  <!-- KIRI: KATEGORI -->
+  <div class="kategori">
+    <h3>Kategori</h3>
+
+    <button id="btnMakanan" onclick="setKategori('makanan')">Makanan</button>
+<button id="btnMinuman" onclick="setKategori('minuman')">Minuman</button>
+
+    <hr>
+
+    <button onclick="adminLogin()">mode Admin</button>
+<div id="admin" class="admin" style="display:none">
+  
+  <h3>ADMIN</h3>
+
+  <!-- LAPORAN -->
+  <b>Laporan Harian</b><br>
+  <input type="date" id="pilihTanggal" onchange="renderLaporan()"><br><br>
+
+  Transaksi: <span id="lapTrans">0</span><br>
+  Omzet: Rp <span id="lapOmzet">0</span><br>
+
+  <h4>Item Terjual</h4>
+  <div id="lapItem">-</div>
+
+  <button onclick="resetLaporan()">RESET LAPORAN</button>
+
+  <hr>
+
+  <!-- TAMBAH MENU -->
+  <h4>Tambah Menu</h4>
+  <input id="newNama" placeholder="Nama menu">
+  <input id="newHarga" type="number" placeholder="Harga">
+
+  <select id="newKategori">
+    <option value="makanan">Makanan</option>
+    <option value="minuman">Minuman</option>
+  </select>
+
+  <button onclick="tambahMenu()">Tambah</button>
+
+  <hr>
+
+  <!-- KELOLA MENU -->
+  <h4>Kelola Menu</h4>
+  <div id="adminMenu"></div>
+</div>
+</div>
+
+  <!-- TENGAH: MENU -->
+  <div class="menu-area">
+    <h3>Menu</h3>
+    <div id="menu" class="menu-grid"></div>
+  </div>
+
+  <!-- KANAN: KERANJANG -->
+  <div class="cart-area">
+    <h3>Keranjang</h3>
+
+    <div id="cart"></div>
+
+    <div class="total">
+  Total: Rp <span id="total">0</span>
+</div>
+
+<input
+  id="bayar"
+  type="number"
+  placeholder="Uang customer"
+  oninput="hitungKembalian()"
+>
+
+<div id="kembali" style="margin-top:8px;font-weight:bold;">
+  Kembalian: Rp 0
+</div>
+
+<button id="btnBayar" onclick="prosesBayar()">Bayar</button>
+<button onclick="printStruk()" id="btnPrint" disabled>Print</button>
+<button onclick="transaksiBaru()">Transaksi Baru</button>
+
+<button onclick="toggleFullScreen()">[]</button>
+  </div>
+
+</div>
+
+<!-- STRUK -->
+<div id="modalStruk">
+  <div class="box" id="struk" style="font-family: monospace; font-size:12px;">
+
+    <div style="text-align:center;">
+      <b>WARUNG CACUL</b>
+    </div>
+
+    <div style="text-align:left;">
+      Jl.Raya Temesi, Pertigaan<br>
+      Waterfall Temesi<br>
+      Telp: 082237713587<br>
+      --------------------------------<br>
+      No Struk : <span id="noStruk"></span><br>
+      <span id="tgl"></span><br>
+      --------------------------------
+    </div>
+
+    <div id="strukIsi"></div>
+
+    --------------------------------<br>
+
+    <div>
+      Total   : Rp <span id="strukTotal"></span><br>
+      Bayar   : Rp <span id="strukBayar"></span><br>
+      Kembali : Rp <span id="strukKembali"></span><br>
+    </div>
+
+    --------------------------------<br>
+
+    <div style="text-align:center;">
+      Terima kasih<br>
+      Selamat Menikmati
+    </div>
+
+    <br>
+    <button class="no-print" onclick="window.print()">PRINT</button>
+<button class="no-print" onclick="tutupStruk()">TUTUP</button>
+
+  </div>
+</div>
+
+<script>
+let passwordAdmin="Adi@123456";
+
+let menu = JSON.parse(localStorage.getItem("menu")) || [
+ {nama:"Es Jeruk", harga:5000, kategori:"minuman"},
+ {nama:"Es Teh", harga:3000, kategori:"minuman"},
+ {nama:"Es Teler", harga:8000, kategori:"minuman"},
+ {nama:"Es Josua", harga:6000, kategori:"minuman"},
+ {nama:"Nasi Bungkus Ayam", harga:10000, kategori:"makanan"},
+ {nama:"Nasi Bungkus Babi", harga:12000, kategori:"makanan"}
+];
+
+let laporan = JSON.parse(localStorage.getItem("laporan")) || {};
+let noStruk = Number(localStorage.getItem("noStruk")) || 1;
+
+let cart=[], lastTransaksi=null;
+
+function today(){
+  const d = new Date();
+  const year = d.getFullYear();
+  const month = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  return `${year}-${month}-${day}`;
+}
+
+function getLaporan(tgl){
+  if(!laporan[tgl]){
+    laporan[tgl] = { transaksi:0, omzet:0, item:{} };
+  }
+  return laporan[tgl];
+}
+
+function simpan(){
+  localStorage.setItem("menu", JSON.stringify(menu));
+  localStorage.setItem("laporan", JSON.stringify(laporan));
+  localStorage.setItem("noStruk", noStruk);
+}
+
+function renderMenu(filter="makanan"){
+ let h="";
+ menu.forEach((m,i)=>{
+   if(m.kategori !== filter) return;
+
+   h+=`
+     <div class="menu-card" onclick="add(${i})">
+       <b>${m.nama}</b><br>
+       <small>Rp ${m.harga.toLocaleString()}</small>
+     </div>
+   `;
+ });
+ document.getElementById("menu").innerHTML = h;
+}
+
+setKategori("makanan");
+
+function add(i){
+ let it=cart.find(x=>x.nama===menu[i].nama);
+ if(it) it.qty++;
+ else cart.push({nama:menu[i].nama,harga:menu[i].harga,qty:1});
+ renderCart();
+}
+
+function renderCart(){
+  let h = "", t = 0;
+
+  cart.forEach((c,i)=>{
+    let s = c.harga * c.qty;
+    t += s;
+
+    h += `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <div>
+          <b>${c.nama}</b><br>
+          Rp ${c.harga.toLocaleString()}
+        </div>
+
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button onclick="kurang(${i})">-</button>
+          <b>${c.qty}</b>
+          <button onclick="tambah(${i})">+</button>
+          <button onclick="hapus(${i})">x</button>
+        </div>
+      </div>
+    `;
+  });
+
+  document.getElementById("cart").innerHTML = h;
+  document.getElementById("total").innerText = t;
+
+  hitungKembalian(); // ⬅️ update kembalian real-time
+}
+
+function tambah(i){
+  cart[i].qty++;
+  renderCart();
+}
+
+function kurang(i){
+  cart[i].qty--;
+  if(cart[i].qty <= 0){
+    cart.splice(i,1);
+  }
+  renderCart();
+}
+
+function hapus(i){
+  if(confirm("Hapus item ini dari keranjang?")){
+    cart.splice(i,1);
+    renderCart();
+  }
+}
+
+function prosesBayar(){
+ if(cart.length==0) return alert("Keranjang kosong");
+ let total=cart.reduce((a,b)=>a+b.harga*b.qty,0);
+ let uang=bayar.value;
+ if(uang<total) return alert("Uang kurang");
+ let kembali=uang-total;
+
+ let tgl = today();
+let lap = getLaporan(tgl);
+
+lap.transaksi++;
+lap.omzet += total;
+cart.forEach(c=>{
+  lap.item[c.nama] = (lap.item[c.nama] || 0) + c.qty;
+});
+
+lastTransaksi = {
+  total, uang, kembali,
+  cart: [...cart],
+  no: noStruk,
+  tgl
+};
+
+noStruk++;
+simpan();
+ document.getElementById("kembali").innerText="Kembalian: Rp "+kembali;
+ btnPrint.disabled=false;
+}
+
+function printStruk(){
+  let isi = "";
+  lastTransaksi.cart.forEach(c=>{
+    isi += `
+${c.nama}<br>
+${c.qty} x ${c.harga.toLocaleString()} = ${(c.qty*c.harga).toLocaleString()}<br>
+`;
+  });
+
+  strukIsi.innerHTML = isi;
+  strukTotal.innerText = lastTransaksi.total;
+  strukBayar.innerText = lastTransaksi.uang;
+  strukKembali.innerText = lastTransaksi.kembali;
+
+  document.getElementById("noStruk").innerText =
+    String(lastTransaksi.no).padStart(4, '0');
+
+  const jamMenit = new Date().toLocaleTimeString('id-ID', {
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+
+  tgl.innerText = lastTransaksi.tgl + " " + jamMenit;
+
+  bukaStruk(); // 🔥 WAJIB
+}
+
+function transaksiBaru(){
+ cart=[]; lastTransaksi=null;
+ bayar.value=""; kembali.innerText="";
+ btnPrint.disabled=true;
+ renderCart();
+}
+
+function adminLogin(){
+ let p=prompt("Password Admin");
+ if(p===passwordAdmin){
+  admin.style.display="block";
+  document.getElementById("pilihTanggal").value = today();
+  renderAdmin(); renderLaporan();
+ }
+}
+
+function renderAdmin(){
+ let h="";
+ menu.forEach((m,i)=>{
+  h+=`${m.nama} (${m.kategori || '-'})
+  <input type="number" value="${m.harga}" onchange="menu[i].harga=this.value; simpan(); renderMenu();">
+  <button onclick="menu.splice(${i},1); simpan(); renderMenu(); renderAdmin();">HAPUS</button><br>`;
+ });
+ adminMenu.innerHTML=h;
+}
+
+function tambahMenu(){
+ let n = newNama.value;
+ let h = newHarga.value;
+ let k = newKategori.value; // ⬅️ AMBIL KATEGORI
+
+ if(!n || !h) return;
+
+ menu.push({
+   nama: n,
+   harga: Number(h),
+   kategori: k
+ });
+
+ simpan();
+ renderMenu();
+ renderAdmin();
+
+ newNama.value="";
+ newHarga.value="";
+}
+
+function renderLaporan(){
+ let tgl = document.getElementById("pilihTanggal").value || today();
+ let lap = laporan[tgl];
+
+ if(!lap){
+   lapTrans.innerText = 0;
+   lapOmzet.innerText = 0;
+   lapItem.innerHTML = "-";
+   return;
+ }
+
+ lapTrans.innerText = lap.transaksi;
+ lapOmzet.innerText = lap.omzet.toLocaleString();
+
+ let h="";
+ for(let i in lap.item){
+  h += `${i}: ${lap.item[i]}<br>`;
+ }
+ lapItem.innerHTML = h || "-";
+}
+
+function resetLaporan(){
+ if(confirm("Reset laporan hari ini?")){
+  laporan={};
+  simpan(); renderLaporan();
+ }
+}
+
+function bukaStruk(){
+  document.getElementById("modalStruk").style.display = "flex";
+}
+
+function tutupStruk(){
+  document.getElementById("modalStruk").style.display = "none";
+}
+
+function hitungKembalian(){
+  let total = Number(document.getElementById("total").innerText || 0);
+  let uang = Number(bayar.value || 0);
+  let kembali = uang - total;
+
+  if(kembali >= 0 && total > 0){
+    document.getElementById("kembali").innerText =
+      "Kembalian: Rp " + kembali.toLocaleString();
+    btnBayar.disabled = false;
+  }else{
+    document.getElementById("kembali").innerText =
+      total === 0 ? "Keranjang kosong" : "Uang kurang";
+    btnBayar.disabled = true;
+  }
+}
+
+function setKategori(kat){
+  renderMenu(kat);
+  document.getElementById("btnMakanan").classList.remove("active");
+  document.getElementById("btnMinuman").classList.remove("active");
+
+  if(kat === "makanan") btnMakanan.classList.add("active");
+  if(kat === "minuman") btnMinuman.classList.add("active");
+}
+
+function toggleFullScreen(){
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen();
+  } else {
+    document.exitFullscreen();
+  }
+}
+
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js");
+}
+</script>
+
+</body>
+</html>
